@@ -1,28 +1,34 @@
 <template>
   <header v-if="isAuthenticated" class="border-b border-neutral-700">
     <!-- desktop -->
-    <nav class="hidden md:flex justify-center items-center gap-6 p-4">
+    <nav class="hidden md:flex justify-center items-center gap-2 p-4">
       <RouterLink
         v-for="link in links"
         :key="link.to"
         :to="link.to"
-        class="text-neutral-400 hover:text-indigo-400 font-semibold"
-        active-class="text-indigo-400"
+        class="px-3 py-1.5 rounded-md font-semibold transition-colors"
+        :class="
+          isActive(link.to)
+            ? 'bg-indigo-500/20 text-indigo-400'
+            : 'text-neutral-400 hover:text-white hover:bg-neutral-800'
+        "
       >
         {{ link.label }}
       </RouterLink>
 
       <button
-        class="text-neutral-400 hover:text-red-400 font-semibold flex items-center gap-2 focus:outline-none"
+        class="px-3 py-1.5 rounded-md text-neutral-400 hover:text-red-400 hover:bg-neutral-800 font-semibold flex items-center gap-2 focus:outline-none transition-colors cursor-pointer"
         @click="onLogout"
       >
-        <!-- <font-awesome-icon icon="fa-solid fa-right-from-bracket" /> -->
         Logout
       </button>
     </nav>
 
     <!-- mobile -->
-    <div class="md:hidden flex justify-end p-4">
+    <div class="md:hidden flex justify-between items-center p-4">
+      <span class="text-sm font-semibold text-indigo-400">
+        {{ activeLabel }}
+      </span>
       <button
         class="text-neutral-400 hover:text-indigo-400 focus:outline-none"
         @click="isMenuOpen = !isMenuOpen"
@@ -41,8 +47,12 @@
         v-for="link in links"
         :key="link.to"
         :to="link.to"
-        class="text-neutral-400 hover:text-indigo-400 font-semibold p-4"
-        active-class="text-indigo-400"
+        class="font-semibold p-4 transition-colors"
+        :class="
+          isActive(link.to)
+            ? 'bg-indigo-500/20 text-indigo-400 border-l-4 border-indigo-400'
+            : 'text-neutral-400 hover:text-white hover:bg-neutral-800'
+        "
         @click="isMenuOpen = false"
       >
         {{ link.label }}
@@ -60,10 +70,11 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
-import { useRouter } from "vue-router";
+import { ref, computed } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { useAuth } from "../composables/useAuth";
 
+const route = useRoute();
 const router = useRouter();
 const { isAuthenticated, logout } = useAuth();
 
@@ -78,6 +89,14 @@ const links = [
 ];
 
 const isMenuOpen = ref(false);
+
+function isActive(path) {
+  return route.path === path;
+}
+
+const activeLabel = computed(
+  () => links.find((l) => l.to === route.path)?.label ?? ""
+);
 
 async function onLogout() {
   isMenuOpen.value = false;

@@ -53,49 +53,56 @@
     </div>
 
     <template v-else>
-      <!-- Net Worth Overview (3 KPI Cards) -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-        <div class="relative bg-neutral-800 p-4 rounded-xl shadow text-center">
-          <div class="absolute right-4 top-4 p-2 rounded-full">
-            <font-awesome-icon
-              class="text-green-600"
-              icon="fa-solid fa-arrow-up"
-            />
-          </div>
-          <h2 class="text-md opacity-70">Total Assets</h2>
-          <p class="text-2xl font-bold mt-2 text-neutral-200">
-            {{ formatRupiah(netWorthData.totalAssets) }}
-          </p>
+      <!-- Monthly Cashflow Summary Card (Top) -->
+      <div class="bg-neutral-800 rounded-xl p-4 shadow mb-8">
+        <div
+          class="flex justify-between items-center border-b border-neutral-700 mb-4 pb-2"
+        >
+          <h2 class="text-xl font-semibold">Monthly Cashflow Summary</h2>
+          <span class="text-sm text-neutral-400">
+            {{ selectedPeriodLabel }}
+          </span>
         </div>
 
-        <div class="relative bg-neutral-800 p-4 rounded-xl shadow text-center">
-          <div class="absolute right-4 top-4 p-2 rounded-full">
-            <font-awesome-icon
-              class="text-red-600"
-              icon="fa-solid fa-arrow-down"
-            />
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+          <div>
+            <p class="text-xs text-neutral-400">Monthly Income</p>
+            <p class="text-lg font-semibold text-green-400 mt-1">
+              {{ formatRupiah(cashflow.monthlyIncome) }}
+            </p>
           </div>
-          <h2 class="text-md opacity-70">Remaining Debt</h2>
-          <p class="text-2xl font-bold mt-2 text-neutral-200">
-            {{ formatRupiah(netWorthData.remainingDebt) }}
-          </p>
-        </div>
-
-        <div class="bg-neutral-800 p-4 rounded-xl shadow text-center">
-          <h2 class="text-md opacity-70">Net Worth</h2>
-          <p
-            class="text-2xl font-bold mt-2"
-            :class="
-              netWorthData.netWorth >= 0 ? 'text-green-400' : 'text-red-400'
-            "
-          >
-            {{ formatRupiah(netWorthData.netWorth) }}
-          </p>
+          <div>
+            <p class="text-xs text-neutral-400">Monthly Outcome</p>
+            <p class="text-lg font-semibold text-red-400 mt-1">
+              {{ formatRupiah(cashflow.monthlyOutcome) }}
+            </p>
+          </div>
+          <div>
+            <p class="text-xs text-neutral-400">Net Cashflow</p>
+            <p
+              class="text-lg font-semibold mt-1"
+              :class="
+                cashflow.netCashflow >= 0 ? 'text-neutral-200' : 'text-red-400'
+              "
+            >
+              {{ formatRupiah(cashflow.netCashflow) }}
+            </p>
+          </div>
+          <div>
+            <p class="text-xs text-neutral-400">Savings Rate</p>
+            <p class="text-lg font-semibold text-indigo-400 mt-1">
+              {{
+                cashflow.savingsRate === null
+                  ? "N/A"
+                  : `${cashflow.savingsRate}%`
+              }}
+            </p>
+          </div>
         </div>
       </div>
 
       <!-- Financial Ratios (2 Cards) -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <!-- Installment Ratio -->
         <div class="bg-neutral-800 rounded-xl p-4 shadow">
           <div
@@ -138,9 +145,9 @@
 
           <div class="grid grid-cols-2 gap-3 mt-4 text-sm">
             <div>
-              <p class="text-xs text-neutral-400">Monthly Installment</p>
+              <p class="text-xs text-neutral-400">Due This Month</p>
               <p class="font-semibold text-neutral-200 mt-0.5">
-                {{ formatRupiah(monthlyInstallment) }}
+                {{ formatRupiah(scheduledMonthlyInstallment) }}
               </p>
             </div>
             <div class="text-right">
@@ -214,54 +221,6 @@
           </p>
         </div>
       </div>
-
-      <!-- Monthly Cashflow Summary Card -->
-      <div class="bg-neutral-800 rounded-xl p-4 shadow">
-        <div
-          class="flex justify-between items-center border-b border-neutral-700 mb-4 pb-2"
-        >
-          <h2 class="text-xl font-semibold">Monthly Cashflow Summary</h2>
-          <span class="text-sm text-neutral-400">
-            {{ selectedPeriodLabel }}
-          </span>
-        </div>
-
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-          <div>
-            <p class="text-xs text-neutral-400">Monthly Income</p>
-            <p class="text-lg font-semibold text-green-400 mt-1">
-              {{ formatRupiah(cashflow.monthlyIncome) }}
-            </p>
-          </div>
-          <div>
-            <p class="text-xs text-neutral-400">Monthly Outcome</p>
-            <p class="text-lg font-semibold text-red-400 mt-1">
-              {{ formatRupiah(cashflow.monthlyOutcome) }}
-            </p>
-          </div>
-          <div>
-            <p class="text-xs text-neutral-400">Net Cashflow</p>
-            <p
-              class="text-lg font-semibold mt-1"
-              :class="
-                cashflow.netCashflow >= 0 ? 'text-neutral-200' : 'text-red-400'
-              "
-            >
-              {{ formatRupiah(cashflow.netCashflow) }}
-            </p>
-          </div>
-          <div>
-            <p class="text-xs text-neutral-400">Savings Rate</p>
-            <p class="text-lg font-semibold text-indigo-400 mt-1">
-              {{
-                cashflow.savingsRate === null
-                  ? "N/A"
-                  : `${cashflow.savingsRate}%`
-              }}
-            </p>
-          </div>
-        </div>
-      </div>
     </template>
   </div>
 </template>
@@ -270,14 +229,12 @@
 import { ref, computed, onMounted } from "vue";
 import api from "../services/api";
 import { getInstallments } from "../services/installmentsService";
-import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 import { formatRupiah } from "../utils/installmentCalculations";
 import {
   classifyInstallmentRatio,
   classifyExpenseRatio,
   calculateMonthlyCashflow,
-  calculateMonthlyInstallment,
-  calculateNetWorth,
+  calculateScheduledMonthlyInstallment,
 } from "../utils/financialHealth";
 
 const now = new Date();
@@ -298,7 +255,6 @@ const selectedPeriodLabel = computed(() =>
 
 const transactions = ref([]);
 const installments = ref([]);
-const assets = ref([]);
 const isLoading = ref(false);
 const failedSources = ref([]);
 
@@ -310,12 +266,8 @@ const cashflow = computed(() =>
   )
 );
 
-const netWorthData = computed(() =>
-  calculateNetWorth(assets.value, installments.value)
-);
-
-const monthlyInstallment = computed(() =>
-  calculateMonthlyInstallment(
+const scheduledMonthlyInstallment = computed(() =>
+  calculateScheduledMonthlyInstallment(
     installments.value,
     selectedMonth.value,
     selectedYear.value
@@ -324,7 +276,7 @@ const monthlyInstallment = computed(() =>
 
 const installmentRatio = computed(() =>
   classifyInstallmentRatio(
-    monthlyInstallment.value,
+    scheduledMonthlyInstallment.value,
     cashflow.value.monthlyIncome
   )
 );
@@ -352,10 +304,9 @@ async function fetchAllData() {
   isLoading.value = true;
   failedSources.value = [];
 
-  const [txRes, instRes, assetRes] = await Promise.allSettled([
+  const [txRes, instRes] = await Promise.allSettled([
     api.get("/transactions"),
     getInstallments(),
-    api.get("/assets"),
   ]);
 
   if (txRes.status === "fulfilled") {
@@ -370,13 +321,6 @@ async function fetchAllData() {
   } else {
     installments.value = [];
     failedSources.value.push("Installments");
-  }
-
-  if (assetRes.status === "fulfilled") {
-    assets.value = Array.isArray(assetRes.value.data) ? assetRes.value.data : [];
-  } else {
-    assets.value = [];
-    failedSources.value.push("Assets");
   }
 
   isLoading.value = false;

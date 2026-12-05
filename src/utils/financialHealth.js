@@ -128,6 +128,62 @@ export function calculateMonthlyCashflow(transactions, month, year) {
   };
 }
 
+export function getTermDueYearMonth(installment, term) {
+  if (term?.due_date) {
+    const due = new Date(term.due_date);
+    if (!Number.isNaN(due.getTime())) {
+      return { year: due.getFullYear(), month: due.getMonth() + 1 };
+    }
+  }
+
+  if (installment?.start_month && typeof installment.start_month === "string") {
+    const match = installment.start_month.match(/^(\d{4})-(\d{2})$/);
+    if (match) {
+      const startYear = Number(match[1]);
+      const startMonth = Number(match[2]);
+      const offset = Math.max(0, (Number(term?.term_number) || 1) - 1);
+      if (startMonth >= 1 && startMonth <= 12) {
+        const dueDate = new Date(startYear, startMonth - 1 + offset, 1);
+        return {
+          year: dueDate.getFullYear(),
+          month: dueDate.getMonth() + 1,
+        };
+      }
+    }
+  }
+
+  // Fallback for legacy installments without start_month
+  if (term?.status === "paid" && term?.paid_at) {
+    const paid = new Date(term.paid_at);
+    if (!Number.isNaN(paid.getTime())) {
+      return { year: paid.getFullYear(), month: paid.getMonth() + 1 };
+    }
+  }
+
+  return null;
+}
+
+export function calculateScheduledMonthlyInstallment(
+  installments,
+  month,
+  year
+) {
+  const list = Array.isArray(installments) ? installments : [];
+  let total = 0;
+
+  for (const item of list) {
+    for (const term of item.terms || []) {
+      const due = getTermDueYearMonth(item, term);
+      if (!due) continue;
+      if (due.month === month && due.year === year) {
+        total += Math.max(0, Number(term.amount) || 0);
+      }
+    }
+  }
+
+  return total;
+}
+
 export function calculateMonthlyInstallment(installments, month, year) {
   const list = Array.isArray(installments) ? installments : [];
   let total = 0;
@@ -147,6 +203,65 @@ export function calculateMonthlyInstallment(installments, month, year) {
   }
 
   return total;
+}
+
+export function calculatePaymentProgress(paidAmount, dueAmount) {
+  const paid = Math.max(0, Number(paidAmount) || 0);
+  const due = Math.max(0, Number(dueAmount) || 0);
+
+  if (due <= 0) {
+    if (paid > 0) {
+      return {
+        paidAmount: paid,
+        dueAmount: 0,
+        percent: 100,
+        status: "completed",
+        label: "Paid Ahead",
+        note: "Paid without scheduled due terms this period",
+      };
+    }
+    return {
+      paidAmount: 0,
+      dueAmount: 0,
+      percent: 0,
+      status: "none",
+      label: "No Due",
+      note: "No installments due this period",
+    };
+  }
+
+  const percent = Number(((paid / due) * 100).toFixed(1));
+
+  if (percent >= 100) {
+    return {
+      paidAmount: paid,
+      dueAmount: due,
+      percent,
+      status: "completed",
+      label: "Completed",
+      note: "All installments due this period are covered",
+    };
+  }
+
+  if (percent > 0) {
+    return {
+      paidAmount: paid,
+      dueAmount: due,
+      percent,
+      status: "in_progress",
+      label: "In Progress",
+      note: "Partially paid for this period",
+    };
+  }
+
+  return {
+    paidAmount: 0,
+    dueAmount: due,
+    percent: 0,
+    status: "unpaid",
+    label: "Unpaid",
+    note: "No installment payment recorded yet this period",
+  };
 }
 
 export function calculateNetWorth(assets, installments) {
