@@ -120,6 +120,15 @@ Response `GET /categories`: `[{ "id": 1, "name": "Makanan" }, ...]` — sesuai k
 | Tampilan tanggal | `2026-09-06` → `06/09/2026` |
 | Kategori pada transaksi | Dikirim sebagai **`category_id`** (nilai `<option>` = `item.id`); daftar kategori dari `GET /categories`. Saat read, ditampilkan lewat `category_name` |
 
+## Export Transaksi (CSV & Excel)
+
+Pada halaman `/all-transactions`, pengguna dapat mengunduh data transaksi yang sedang tampil (mengikuti filter aktif `filteredTransactions`) dalam dua format melalui utilitas `src/utils/exportTransactions.js`:
+
+- **CSV (`.csv`)**: UTF-8 dengan BOM (langsung terbaca rapi di Excel), escaping RFC 4180, dan proteksi CSV formula injection.
+- **Excel (`.xlsx`)**: Dibuat client-side menggunakan `write-excel-file/browser` (dynamic import) dengan header tebal, lebar kolom teratur, dan format angka `#,##0`.
+- **Kolom & Ringkasan**: `Date`, `Type`, `Category`, `Nominal`, `Description`, diikuti baris ringkasan `Total Income`, `Total Outcome`, dan `Net Balance` di bagian bawah.
+- **Nama file**: Dinamis sesuai filter aktif (mis. `transactions-2026-12.xlsx`, `transactions-2026-12-05-income.csv`).
+
 ## Keterbatasan & Catatan
 
 - **Kode BE tidak ada di repo** — kontrak endpoint transaksi disusun dari perilaku penggunaan pada frontend.

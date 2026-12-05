@@ -58,9 +58,29 @@
   <div class="min-h-screen bg-neutral-900 text-white py-6">
     <div class="bg-neutral-800 rounded-xl p-4 shadow">
       <div
-        class="flex justify-between items-center border-b border-neutral-700 mb-4 pb-2"
+        class="flex flex-wrap justify-between items-center gap-2 border-b border-neutral-700 mb-4 pb-2"
       >
         <h2 class="text-xl font-semibold">Transactions</h2>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            class="px-3 py-1.5 text-sm bg-neutral-700 hover:bg-neutral-600 text-white rounded-md flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            :disabled="!filteredTransactions.length || isExporting"
+            @click="handleExport('csv')"
+          >
+            <font-awesome-icon icon="fa-solid fa-file-csv" />
+            CSV
+          </button>
+          <button
+            type="button"
+            class="px-3 py-1.5 text-sm bg-emerald-600 hover:bg-emerald-700 text-white rounded-md flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            :disabled="!filteredTransactions.length || isExporting"
+            @click="handleExport('excel')"
+          >
+            <font-awesome-icon icon="fa-solid fa-file-excel" />
+            Excel
+          </button>
+        </div>
       </div>
 
       <div class="overflow-x-auto">
@@ -217,6 +237,10 @@ import { ref, onMounted, computed } from "vue";
 import api, { getErrorMessage } from "../services/api";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 import TransactionFilterFields from "./TransactionFilterFields.vue";
+import {
+  exportTransactionsToCsv,
+  exportTransactionsToExcel,
+} from "../utils/exportTransactions";
 
 const transactions = ref([]);
 const categories = ref([]);
@@ -236,6 +260,31 @@ const showFilterModal = ref(false);
 const showModal = ref(false);
 const selectedItem = ref(null);
 const deletingId = ref(null);
+const isExporting = ref(false);
+
+async function handleExport(format) {
+  if (!filteredTransactions.value.length || isExporting.value) return;
+
+  isExporting.value = true;
+  const filters = {
+    selectedMonth: selectedMonth.value,
+    selectedDate: selectedDate.value,
+    selectedType: selectedType.value,
+  };
+
+  try {
+    if (format === "csv") {
+      exportTransactionsToCsv(filteredTransactions.value, filters);
+    } else if (format === "excel") {
+      await exportTransactionsToExcel(filteredTransactions.value, filters);
+    }
+  } catch (err) {
+    console.error("Failed to export transactions:", err);
+    alert(`Failed to export ${format.toUpperCase()} file`);
+  } finally {
+    isExporting.value = false;
+  }
+}
 
 function resetFilters() {
   selectedType.value = "";

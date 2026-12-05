@@ -20,6 +20,8 @@ import {
   faBars,
   faXmark,
   faRightFromBracket,
+  faFileCsv,
+  faFileExcel,
 } from "@fortawesome/free-solid-svg-icons";
 
 library.add(
@@ -39,7 +41,9 @@ library.add(
   faTrash,
   faBars,
   faXmark,
-  faRightFromBracket
+  faRightFromBracket,
+  faFileCsv,
+  faFileExcel
 );
 
 export default FontAwesomeIcon;
