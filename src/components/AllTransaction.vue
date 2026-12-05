@@ -73,7 +73,7 @@
           </button>
           <button
             type="button"
-            class="px-3 py-1.5 text-sm bg-emerald-600 hover:bg-emerald-700 text-white rounded-md flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            class="px-3 py-1.5 text-sm bg-indigo-600 hover:bg-indigo-700 text-white rounded-md flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             :disabled="!filteredTransactions.length || isExporting"
             @click="handleExport('excel')"
           >

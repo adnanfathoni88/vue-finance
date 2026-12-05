@@ -22,6 +22,10 @@ import {
   faRightFromBracket,
   faFileCsv,
   faFileExcel,
+  faCircleCheck,
+  faMoneyCheckDollar,
+  faChevronDown,
+  faChevronUp,
 } from "@fortawesome/free-solid-svg-icons";
 
 library.add(
@@ -43,7 +47,11 @@ library.add(
   faXmark,
   faRightFromBracket,
   faFileCsv,
-  faFileExcel
+  faFileExcel,
+  faCircleCheck,
+  faMoneyCheckDollar,
+  faChevronDown,
+  faChevronUp
 );
 
 export default FontAwesomeIcon;
