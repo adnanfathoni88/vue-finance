@@ -151,9 +151,17 @@
               </p>
             </div>
             <div class="text-right">
-              <p class="text-xs text-neutral-400">Monthly Income</p>
+              <p class="text-xs text-neutral-400">
+                {{ installmentIncomeBasis.label }}
+              </p>
               <p class="font-semibold text-neutral-200 mt-0.5">
-                {{ formatRupiah(cashflow.monthlyIncome) }}
+                {{ formatRupiah(installmentIncomeBasis.amount) }}
+              </p>
+              <p
+                v-if="installmentIncomeBasis.periodHint"
+                class="text-[11px] text-neutral-500 mt-0.5"
+              >
+                {{ installmentIncomeBasis.periodHint }}
               </p>
             </div>
           </div>
@@ -234,6 +242,7 @@ import {
   classifyInstallmentRatio,
   classifyExpenseRatio,
   calculateMonthlyCashflow,
+  calculateAveragePreviousIncome,
   calculateScheduledMonthlyInstallment,
 } from "../utils/financialHealth";
 
@@ -274,10 +283,59 @@ const scheduledMonthlyInstallment = computed(() =>
   )
 );
 
+const previousIncomeStats = computed(() =>
+  calculateAveragePreviousIncome(
+    transactions.value,
+    selectedMonth.value,
+    selectedYear.value,
+    3
+  )
+);
+
+function formatPeriodRange(periods) {
+  if (!periods?.length) return "";
+  const formatShort = (p, includeYear) =>
+    new Date(p.year, p.month - 1).toLocaleString("en-US", {
+      month: "short",
+      ...(includeYear ? { year: "numeric" } : {}),
+    });
+
+  if (periods.length === 1) {
+    return formatShort(periods[0], true);
+  }
+  const first = periods[0];
+  const last = periods[periods.length - 1];
+  const sameYear = first.year === last.year;
+  return `${formatShort(first, !sameYear)} – ${formatShort(last, true)}`;
+}
+
+const installmentIncomeBasis = computed(() => {
+  const stats = previousIncomeStats.value;
+  if (stats.averageIncome > 0) {
+    return {
+      amount: stats.averageIncome,
+      label: `Avg Income (Prev ${stats.monthsCounted}M)`,
+      periodHint: formatPeriodRange(stats.activePeriods),
+    };
+  }
+  if (cashflow.value.monthlyIncome > 0) {
+    return {
+      amount: cashflow.value.monthlyIncome,
+      label: "Monthly Income (Fallback)",
+      periodHint: "No prior 3M income",
+    };
+  }
+  return {
+    amount: 0,
+    label: "Avg Income (Prev 3M)",
+    periodHint: formatPeriodRange(stats.periods),
+  };
+});
+
 const installmentRatio = computed(() =>
   classifyInstallmentRatio(
     scheduledMonthlyInstallment.value,
-    cashflow.value.monthlyIncome
+    installmentIncomeBasis.value.amount
   )
 );
 

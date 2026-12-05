@@ -10,7 +10,7 @@ export function classifyInstallmentRatio(monthlyInstallment, monthlyIncome) {
         percent: null,
         level: "heavy",
         label: "Heavy",
-        note: "No recorded income for this period",
+        note: "No recorded income available",
       };
     }
     return {
@@ -125,6 +125,70 @@ export function calculateMonthlyCashflow(transactions, month, year) {
     monthlyOutcome,
     netCashflow,
     savingsRate,
+  };
+}
+
+export function calculateAveragePreviousIncome(
+  transactions,
+  month,
+  year,
+  monthsBack = 3
+) {
+  const list = Array.isArray(transactions) ? transactions : [];
+  const count = Math.max(1, Number(monthsBack) || 3);
+
+  // Build ordered window from oldest (M - count) to newest (M - 1)
+  const periods = [];
+  const periodKeys = new Set();
+  for (let i = count; i >= 1; i--) {
+    const d = new Date(year, month - 1 - i, 1);
+    const pYear = d.getFullYear();
+    const pMonth = d.getMonth() + 1;
+    const key = `${pYear}-${String(pMonth).padStart(2, "0")}`;
+    periods.push({ year: pYear, month: pMonth, key });
+    periodKeys.add(key);
+  }
+
+  let earliestMonthIndex = null;
+  let totalIncome = 0;
+
+  for (const tx of list) {
+    const txDate = new Date(tx.date);
+    if (Number.isNaN(txDate.getTime())) continue;
+
+    const txYear = txDate.getFullYear();
+    const txMonth = txDate.getMonth() + 1;
+    const monthIndex = txYear * 12 + (txMonth - 1);
+
+    if (earliestMonthIndex === null || monthIndex < earliestMonthIndex) {
+      earliestMonthIndex = monthIndex;
+    }
+
+    const key = `${txYear}-${String(txMonth).padStart(2, "0")}`;
+    if (periodKeys.has(key) && tx.type === "income") {
+      totalIncome += Math.max(0, Number(tx.nominal) || 0);
+    }
+  }
+
+  const activePeriods =
+    earliestMonthIndex === null
+      ? []
+      : periods.filter(
+          (p) => p.year * 12 + (p.month - 1) >= earliestMonthIndex
+        );
+
+  const monthsCounted = activePeriods.length;
+  const averageIncome =
+    monthsCounted > 0 && totalIncome > 0
+      ? Math.round(totalIncome / monthsCounted)
+      : 0;
+
+  return {
+    averageIncome,
+    totalIncome,
+    monthsCounted,
+    activePeriods,
+    periods,
   };
 }
 
