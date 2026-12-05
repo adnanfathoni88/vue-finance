@@ -16,12 +16,15 @@ CREATE TABLE installments (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL,
   total_amount INTEGER NOT NULL CHECK (total_amount > 0),
+  start_month TEXT,
   due_day INTEGER CHECK (due_day IS NULL OR (due_day >= 1 AND due_day <= 31)),
   description TEXT DEFAULT '',
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 ```
+
+*(Jika tabel `installments` sudah terlanjur dibuat di D1, cukup tambahkan kolom lewat migrasi: `ALTER TABLE installments ADD COLUMN start_month TEXT;`)*
 
 **Tabel `installment_terms`**
 
@@ -62,6 +65,7 @@ Mengambil semua cicilan beserta array `terms` masing-masing (diurutkan `term_num
     "id": 1,
     "name": "Cicilan Laptop",
     "total_amount": 10000000,
+    "start_month": "2026-12",
     "due_day": 5,
     "description": "Cicilan 0% 10 bulan",
     "created_at": "2026-12-01 08:00:00",
@@ -102,6 +106,7 @@ Membuat cicilan baru beserta seluruh termin awalnya dalam satu transaksi/batch D
 {
   "name": "Cicilan Laptop",
   "total_amount": 10000000,
+  "start_month": "2026-12",
   "due_day": 5,
   "description": "Cicilan 0% 10 bulan",
   "terms": [
@@ -114,6 +119,7 @@ Membuat cicilan baru beserta seluruh termin awalnya dalam satu transaksi/batch D
 **Validasi:**
 - `name`: string wajib, trimmed, `1..100` karakter.
 - `total_amount`: integer `> 0`.
+- `start_month`: `null` atau string format `YYYY-MM` (mis. `"2026-12"`).
 - `due_day`: `null` atau integer `1..31`.
 - `terms`: array minimal 1 elemen, tiap `amount` integer `> 0`.
 - `SUM(terms.amount) === total_amount` (jika tidak sama, kembalikan `400 Bad Request`).
@@ -129,6 +135,7 @@ Memperbarui metadata cicilan dan/atau jadwal termin yang masih `unpaid`.
 ```json
 {
   "name": "Cicilan Laptop",
+  "start_month": "2026-12",
   "due_day": 5,
   "description": "Update jadwal termin 10 & 11",
   "unpaid_terms": [

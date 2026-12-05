@@ -16,6 +16,19 @@ export function formatRupiahInput(value) {
   return num > 0 ? formatRupiah(num) : "";
 }
 
+export function formatTermMonth(startMonth, termNumber) {
+  if (!startMonth || typeof startMonth !== "string") return "";
+  const match = startMonth.match(/^(\d{4})-(\d{2})$/);
+  if (!match) return "";
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const offset = Math.max(0, (Number(termNumber) || 1) - 1);
+  if (month < 1 || month > 12) return "";
+
+  const date = new Date(year, month - 1 + offset, 1);
+  return date.toLocaleString("en-US", { month: "short", year: "numeric" });
+}
+
 export function generateEqualTerms(totalAmount, tenorCount) {
   const total = Math.floor(Number(totalAmount) || 0);
   const count = Math.floor(Number(tenorCount) || 0);
@@ -114,6 +127,10 @@ export function calculateInstallmentMetrics(installment) {
       ? 0
       : Math.min(100, Math.round((paidAmount / totalAmount) * 100));
   const isPaidOff = totalAmount > 0 && remainingAmount <= 0;
+  const estimatedEndMonth =
+    installment?.start_month && terms.length > 0
+      ? formatTermMonth(installment.start_month, terms.length)
+      : "";
 
   return {
     totalAmount,
@@ -125,6 +142,7 @@ export function calculateInstallmentMetrics(installment) {
     nextPaymentAmount,
     progressPercent,
     isPaidOff,
+    estimatedEndMonth,
     status: isPaidOff ? "paid_off" : "active",
   };
 }

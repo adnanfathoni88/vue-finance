@@ -150,6 +150,12 @@
               <span v-if="item.due_day" class="text-xs text-neutral-400">
                 Due day {{ item.due_day }}
               </span>
+              <span
+                v-if="item.metrics.estimatedEndMonth"
+                class="text-xs text-neutral-400"
+              >
+                &bull; Est. Paid Off: {{ item.metrics.estimatedEndMonth }}
+              </span>
             </div>
             <p v-if="item.description" class="text-sm text-neutral-400 mt-1">
               {{ item.description }}
@@ -266,7 +272,15 @@
                   :key="term.id ?? term.term_number"
                   class="border-b border-neutral-700 hover:bg-neutral-700/40"
                 >
-                  <td class="p-2">Term #{{ term.term_number }}</td>
+                  <td class="p-2">
+                    <span>Term #{{ term.term_number }}</span>
+                    <span
+                      v-if="formatTermMonth(item.start_month, term.term_number)"
+                      class="text-xs text-neutral-400 ml-1.5"
+                    >
+                      ({{ formatTermMonth(item.start_month, term.term_number) }})
+                    </span>
+                  </td>
                   <td class="p-2 text-right">
                     {{ formatRupiah(term.amount) }}
                   </td>
@@ -368,6 +382,18 @@
 
         <div class="flex flex-col gap-1.5">
           <label class="text-neutral-400 text-sm font-semibold">
+            Start Month (Optional)
+          </label>
+          <input
+            v-model="formStartMonth"
+            type="month"
+            style="color-scheme: dark"
+            class="text-neutral-300 bg-neutral-950 rounded p-2 border border-neutral-600 focus:outline-none focus:ring-2 focus:ring-neutral-500"
+          />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-neutral-400 text-sm font-semibold">
             Due Day (Optional, 1–31)
           </label>
           <input
@@ -380,7 +406,7 @@
           />
         </div>
 
-        <div class="flex flex-col gap-1.5" :class="editingItem ? 'md:col-span-2' : ''">
+        <div class="flex flex-col gap-1.5 md:col-span-2">
           <label class="text-neutral-400 text-sm font-semibold">Description (Optional)</label>
           <input
             v-model="formDescription"
@@ -430,8 +456,11 @@
             :key="term._key"
             class="flex items-center gap-2 bg-neutral-900 border border-neutral-700 rounded-lg px-3 py-2"
           >
-            <span class="text-xs text-neutral-400 w-20 shrink-0 font-medium">
+            <span class="text-xs text-neutral-400 w-36 shrink-0 font-medium">
               Term #{{ idx + 1 }}
+              <span v-if="formatTermMonth(formStartMonth, idx + 1)" class="text-neutral-500">
+                ({{ formatTermMonth(formStartMonth, idx + 1) }})
+              </span>
             </span>
 
             <input
@@ -649,6 +678,7 @@ import {
   parseRupiahInput,
   formatRupiah,
   formatRupiahInput,
+  formatTermMonth,
   generateEqualTerms,
   rebalanceUnpaidTerms,
   validateTermsTotal,
@@ -680,6 +710,7 @@ const formName = ref("");
 const formTotalAmount = ref(0);
 const formTotalDisplay = ref("");
 const formTenor = ref(1);
+const formStartMonth = ref("");
 const formDueDay = ref("");
 const formDescription = ref("");
 const formTerms = ref([]);
@@ -798,6 +829,13 @@ function getTodayIso() {
   return `${y}-${m}-${d}`;
 }
 
+function getCurrentMonthIso() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  return `${y}-${m}`;
+}
+
 async function fetchInstallments() {
   isLoading.value = true;
   loadError.value = "";
@@ -836,6 +874,7 @@ function openCreate() {
   formTotalAmount.value = 0;
   formTotalDisplay.value = "";
   formTenor.value = 1;
+  formStartMonth.value = getCurrentMonthIso();
   formDueDay.value = "";
   formDescription.value = "";
   formTerms.value = [];
@@ -847,6 +886,7 @@ function openEdit(item) {
   formName.value = item.name;
   formTotalAmount.value = Number(item.total_amount) || 0;
   formTotalDisplay.value = formatRupiahInput(formTotalAmount.value);
+  formStartMonth.value = item.start_month ?? "";
   formDueDay.value = item.due_day ?? "";
   formDescription.value = item.description ?? "";
   formTerms.value = sortedTerms(item.terms).map((t) => ({
@@ -929,6 +969,7 @@ async function saveInstallment() {
 
       await updateInstallment(editingItem.value.id, {
         name: formName.value.trim(),
+        start_month: formStartMonth.value || null,
         due_day: dueDayValue,
         description: formDescription.value.trim(),
         unpaid_terms: unpaidTerms,
@@ -942,6 +983,7 @@ async function saveInstallment() {
       await createInstallment({
         name: formName.value.trim(),
         total_amount: formTotalAmount.value,
+        start_month: formStartMonth.value || null,
         due_day: dueDayValue,
         description: formDescription.value.trim(),
         terms: termsPayload,

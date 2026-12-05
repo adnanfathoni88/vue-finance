@@ -4,6 +4,8 @@ import TransactionsPage from "../pages/TransactionsPage.vue";
 import AllTransaction from "../pages/AllTransaction.vue";
 import CategoriesPage from "../pages/CategoriesPage.vue";
 import InstallmentsPage from "../pages/InstallmentsPage.vue";
+import AssetsPage from "../pages/AssetsPage.vue";
+import InsightsPage from "../pages/InsightsPage.vue";
 import LoginPage from "../pages/LoginPage.vue";
 import { useAuth } from "../composables/useAuth";
 
@@ -36,6 +38,18 @@ const routes = [
     path: "/installments",
     name: "Installments",
     component: InstallmentsPage,
+    meta: { requiresAuth: true },
+  },
+  {
+    path: "/assets",
+    name: "Assets",
+    component: AssetsPage,
+    meta: { requiresAuth: true },
+  },
+  {
+    path: "/insights",
+    name: "Insights",
+    component: InsightsPage,
     meta: { requiresAuth: true },
   },
   {

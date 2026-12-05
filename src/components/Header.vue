@@ -73,6 +73,8 @@ const links = [
   { to: "/all-transactions", label: "All Transactions" },
   { to: "/categories", label: "Categories" },
   { to: "/installments", label: "Installments" },
+  { to: "/assets", label: "Assets" },
+  { to: "/insights", label: "Insights" },
 ];
 
 const isMenuOpen = ref(false);

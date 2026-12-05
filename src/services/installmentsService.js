@@ -19,6 +19,7 @@ function createSeedData() {
       id: 1,
       name: "Laptop Installment",
       total_amount: 10000000,
+      start_month: "2026-10",
       due_day: 5,
       description: "0% installment 10 months (Demo)",
       created_at: "2026-10-01 08:00:00",
@@ -60,6 +61,7 @@ function createSeedData() {
       id: 2,
       name: "Phone Installment",
       total_amount: 3000000,
+      start_month: "2026-08",
       due_day: 15,
       description: "3 months installment (Demo)",
       created_at: "2026-08-01 08:00:00",
@@ -183,6 +185,7 @@ export async function createInstallment(payload) {
     id,
     name: payload.name.trim(),
     total_amount: totalAmount,
+    start_month: payload.start_month || null,
     due_day: payload.due_day ?? null,
     description: payload.description?.trim() ?? "",
     created_at: now,
@@ -250,6 +253,10 @@ export async function updateInstallment(id, payload) {
   const updated = {
     ...current,
     name: payload.name?.trim() || current.name,
+    start_month:
+      payload.start_month !== undefined
+        ? payload.start_month || null
+        : current.start_month ?? null,
     due_day: payload.due_day ?? null,
     description: payload.description?.trim() ?? "",
     updated_at: new Date().toISOString(),
